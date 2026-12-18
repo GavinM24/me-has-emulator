@@ -3,22 +3,82 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EmulatorJS</title>
+    <title>Web Emulator</title>
     <style>
-        body, html { margin: 0; padding: 0; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; }
-        #game-container { width: 100vw; height: 100vh; max-width: 100%; }
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background: #111; color: #fff; font-family: sans-serif;
+            display: flex; justify-content: center; align-items: center;
+        }
+        #upload-box {
+            text-align: center; background: #222; padding: 2rem;
+            border-radius: 10px; border: 2px dashed #555;
+        }
+        select, input[type="file"] {
+            margin-top: 1rem; padding: 0.5rem; font-size: 1rem;
+            background: #333; color: #fff; border: 1px solid #555; border-radius: 5px;
+        }
+        #game-container {
+            display: none; width: 100vw; height: 100vh;
+        }
     </style>
 </head>
 <body>
+
+    <div id="upload-box">
+        <h2>Load a ROM to Play</h2>
+        <div>
+            <label for="core-select">Console: </label>
+            <select id="core-select">
+                <option value="nes">NES</option>
+                <option value="snes">SNES</option>
+                <option value="gba">Game Boy Advance</option>
+                <option value="gb">Game Boy / Color</option>
+                <option value="n64">Nintendo 64</option>
+                <option value="nds">Nintendo DS</option>
+                <option value="segaMD">Sega Genesis</option>
+                <option value="psx">PlayStation 1</option>
+                <option value="psp">PSP</option>
+            </select>
+        </div>
+        <div>
+            <input type="file" id="rom-input" />
+        </div>
+    </div>
+
     <div id="game-container">
         <div id="game"></div>
     </div>
+
     <script>
-        EJS_player = '#game';
-        EJS_core = 'nes'; // Change to your console (e.g., snes, gba, n64, psx)
-        EJS_gameUrl = 'game.nes'; // Change to your uploaded ROM filename, or leave blank ('') to drag-and-drop ROMs
-        EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+        const romInput = document.getElementById('rom-input');
+        const coreSelect = document.getElementById('core-select');
+        const uploadBox = document.getElementById('upload-box');
+        const gameContainer = document.getElementById('game-container');
+
+        romInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Create a temporary local URL for the uploaded file
+            const blobUrl = URL.createObjectURL(file);
+
+            // Hide upload menu and show emulator screen
+            uploadBox.style.display = 'none';
+            gameContainer.style.display = 'block';
+
+            // Configure EmulatorJS
+            window.EJS_player = '#game';
+            window.EJS_core = coreSelect.value;
+            window.EJS_gameName = file.name;
+            window.EJS_gameUrl = blobUrl;
+            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+
+            // Load the EmulatorJS script dynamically
+            const script = document.createElement('script');
+            script.src = 'https://emulatorjs.org';
+            document.body.appendChild(script);
+        });
     </script>
-    <script src="https://emulatorjs.org"></script>
 </body>
 </html>
